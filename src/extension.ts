@@ -144,7 +144,7 @@ export class ItemLibraryEditorProvider implements vscode.TreeDataProvider<vscode
 		if (element) {
 			if (element instanceof ProjectTreeItem) {
 				let ids = Object.keys(itemLibraries[element.path]!)
-				
+
 				for (const id of ids) {
 					let library = itemLibraries[element.path]![id]!
 					let item = new LibraryTreeItem(id,ids.length == 1 ? vscode.TreeItemCollapsibleState.Expanded : vscode.TreeItemCollapsibleState.Collapsed,library)
@@ -175,7 +175,7 @@ export class ItemLibraryEditorProvider implements vscode.TreeDataProvider<vscode
 						item.contextValue = "invalidItem",
 						item.description  = "ERROR ❌"
 						item.iconPath = vscode.Uri.joinPath(this.context.extensionUri,"/assets/icons/invalid_item.svg")
-					} 
+					}
 					else {
 						//handle different data versions
 						if (data.version != DF_NBT) {
@@ -191,7 +191,7 @@ export class ItemLibraryEditorProvider implements vscode.TreeDataProvider<vscode
 							item.iconPath = vscode.Uri.parse(itemIcons[itemId]!)
 						}
 					}
-					
+
 					items.push(item)
 
 				}
@@ -225,7 +225,7 @@ export class ItemLibraryEditorProvider implements vscode.TreeDataProvider<vscode
 	}
 
 	private _onDidChangeTreeData: vscode.EventEmitter<vscode.TreeItem | undefined | null | void> = new vscode.EventEmitter<vscode.TreeItem | undefined | null | void>();
-  	readonly onDidChangeTreeData: vscode.Event<vscode.TreeItem | undefined | null | void> = this._onDidChangeTreeData.event;
+	readonly onDidChangeTreeData: vscode.Event<vscode.TreeItem | undefined | null | void> = this._onDidChangeTreeData.event;
 
 	refresh(): void {
 		this._onDidChangeTreeData.fire();
@@ -246,7 +246,7 @@ async function updateLibrary(fileURL: URL, projectURL: URL) {
 		itemEditorProvider.refresh()
 	}
 
-	let contents: Buffer 
+	let contents: Buffer
 	try {
 		contents = await fs.readFile(fileURL)
 	} catch {
@@ -303,7 +303,7 @@ async function updateLibrary(fileURL: URL, projectURL: URL) {
 			}
 		}
 	}
-	
+
 
 	//fill new data into slot
 	let entry = {
@@ -331,9 +331,9 @@ async function saveLibrary(library: ItemLibraryFile) {
 function parseMaterial(value: string): any {
 	let material: string = value
 	let nbt: NBTTypes.CompoundTag | undefined
-	
+
 	// don't feel like updating this to 1.21 since its a whole new syntax \\
-	
+
 	// //try for material{nbt} format
 	// let regexResult = [...value.matchAll(/^(.+?)({.*})\s*$/g)]
 	// if (regexResult.length > 0) {
@@ -369,16 +369,16 @@ function parseMaterial(value: string): any {
 		}
 	}
 
-	
 
-	
+
+
 	if (material.length == 0) { return undefined }
-	
+
 	//chop off minecraft namespace from material if present
 	if (material.startsWith("minecraft:")) {
 		material = material.substring("minecraft:".length) //yeahj im too lazy to count
 	}
-	
+
 	//validate material
 	if (!(material in validItemIds)) {
 		throw `Invalid material '${material}'`
@@ -406,8 +406,8 @@ function stopEditing(project: string, libraryId: string, itemId: string | undefi
 		} else {
 			delete itemsBeingEdited[project][libraryId]
 		}
-		
-		
+
+
 		//if the project now has no libraries being edited, remove it
 		if (Object.keys(itemsBeingEdited[project]).length == 0) {
 			delete itemsBeingEdited[project]
@@ -431,7 +431,7 @@ function validateItemId(itemId: string, library: ItemLibraryFile): string | true
 	if (regexResult[0][1]) {
 		return `Invalid character for item id: '${regexResult[0][1]}' (valid characters are lowercase 'a-z', '0-9', '/', '.', '_', and '-')`
 	}
-	
+
 	if (itemId in library.items) {
 		return `Item with id '${itemId}' already exists in library '${library.id}'`
 	}
@@ -503,7 +503,7 @@ function addItemDataToLibrary(library: ItemLibraryFile, itemId: string, item: an
 
 
 
-//returns `true` 
+//returns `true`
 async function requireCodeClientConnection(refusalMessage: string, requiredMode: "code" | undefined = undefined): Promise<boolean> {
 	if (!CodeClient.isConnected) {
 		vscode.window.showErrorMessage(`${refusalMessage} because Terracotta could not connect to CodeClient.`,{},"Retry CodeClient Connection").then(value => {
@@ -547,7 +547,7 @@ async function startItemLibraryEditor(context: vscode.ExtensionContext) {
 
 	//= set up file system watchers =\\
 	const tcilWacther = vscode.workspace.createFileSystemWatcher("**/**.tcil")
-	
+
 	async function onTcilChanged(fileURI: vscode.Uri) {
 		if (!vscode.workspace.workspaceFolders) { return }
 
@@ -602,7 +602,7 @@ async function startItemLibraryEditor(context: vscode.ExtensionContext) {
 	}
 	areLibrariesLoaded = true
 	itemEditorProvider.refresh()
-	
+
 	//= commmands =\\
 	vscode.commands.registerCommand("extension.terracotta.itemEditor.showMigrationInfo",async (treeItem: ItemTreeItem) => {
 		vscode.window.showInformationMessage("Item Migration Help",{
@@ -641,7 +641,7 @@ async function startItemLibraryEditor(context: vscode.ExtensionContext) {
 		}
 
 		const prompt = `Please re-type this ${treeItem instanceof ItemTreeItem ? "item" : "library"}'s id ('${id}') to delete it`
-		
+
 		//make user re-type id to confirm deletion
 		const input = await vscode.window.showInputBox({
 			title: `${treeItem instanceof ItemTreeItem ? "Item" : "Library"} Deletion Confirmation`,
@@ -678,7 +678,7 @@ async function startItemLibraryEditor(context: vscode.ExtensionContext) {
 
 	vscode.commands.registerCommand("extension.terracotta.itemEditor.rename",async (treeItem: ItemTreeItem) => {
 		let oldId: string = treeItem.itemId
-		
+
 		//ask for new id
 		const newId = await vscode.window.showInputBox({
 			title: `Rename ${treeItem instanceof ItemTreeItem ? "Item" : "Library"} '${oldId}'`,
@@ -803,9 +803,9 @@ async function startItemLibraryEditor(context: vscode.ExtensionContext) {
 		//wait for item to be imported
 		let itemData = await itemDataPromise
 		//make sure item is existant and valid
-		if (itemData == null) { 
+		if (itemData == null) {
 			qp.dispose()
-			return 
+			return
 		}
 		let validation = validateItemData(itemData)
 		if (validation !== true) {
@@ -820,7 +820,7 @@ async function startItemLibraryEditor(context: vscode.ExtensionContext) {
 		itemRecieved = true
 		qp.dispose()
 
-		
+
 
 		//show id window
 		const itemId = await vscode.window.showInputBox({
@@ -838,9 +838,9 @@ async function startItemLibraryEditor(context: vscode.ExtensionContext) {
 				}
 			}
 		})
-		if (itemId == null) { 
+		if (itemId == null) {
 			itemImportId = undefined
-			return 
+			return
 		}
 
 
@@ -853,7 +853,7 @@ async function startItemLibraryEditor(context: vscode.ExtensionContext) {
 			})
 		}
 
-		
+
 		await saveLibrary(treeItem.library)
 		itemEditorProvider.refresh()
 
@@ -988,7 +988,7 @@ async function startLanguageServer() {
 			}
 			else if (process.platform == "win32") {
 				//add windows support later
-				
+
 			}
 			return Promise.resolve(server)
 		}
@@ -998,8 +998,8 @@ async function startLanguageServer() {
 			args: ["server"]
 		}
 	}
-				
-	
+
+
 	// Options to control the language client
 	let clientOptions: LanguageClientOptions = {
 		documentSelector: [{ scheme: 'file', language: 'terracotta' }, { scheme: 'file', pattern: '**/*.tcil'}],
@@ -1031,7 +1031,7 @@ async function startLanguageServer() {
 	}
 
 	console.log(terracottaPath)
-	
+
 	client = new LanguageClient(
 		'terracotta',
 		'Terracotta',
@@ -1056,7 +1056,7 @@ export function activate(context: vscode.ExtensionContext) {
 
 	vscode.commands.executeCommand('setContext', 'terracotta.extensionActivated', true);
 
-	versionManager = new VersionManager(context,async () => {
+	versionManager = new VersionManager(context, getConfigValue("repository")!, async () => {
 		updateVersionStatusBar()
 		// automatically download latest version when first installing
 		if (getConfigValue("version") == "") {
@@ -1103,7 +1103,7 @@ export function activate(context: vscode.ExtensionContext) {
 			vscode.workspace.getConfiguration("terracotta").update("version",version,vscode.ConfigurationTarget.Global)
 		}
 	}
-	
+
 	updateTerracottaPath()
 	startItemLibraryEditor(context)
 
@@ -1253,7 +1253,9 @@ export function activate(context: vscode.ExtensionContext) {
 	function updateVersionStatusBar() {
 		let currentVersion = getConfigValue("version") as string
 		let updateText = versionManager.isUpdateAvailable(currentVersion) ? " (update available)" : ""
-		versionStatusBarItem.text = `Terracotta v${currentVersion}${updateText}`
+		let repo = getConfigValue("repository") as string
+		let repoText = repo === "turtlemaster890/terracottaOOP" ? " (OOP)" : ""
+		versionStatusBarItem.text = `Terracotta${repoText} v${currentVersion}${updateText}`
 	}
 	updateVersionStatusBar()
 
@@ -1286,7 +1288,7 @@ export function activate(context: vscode.ExtensionContext) {
 
 	vscode.commands.registerCommand("extension.terracotta.importCodeValue",async () => {
 		if (!await requireCodeClientConnection("Values cannot be imported","code")) {return}
-		
+
 		let qp = vscode.window.createQuickPick()
 		qp.title = "Item Converter"
 		qp.placeholder = "Click on an item icon to convert it and copy it to the clipboard"
@@ -1299,7 +1301,7 @@ export function activate(context: vscode.ExtensionContext) {
 		qp.items = (await CodeClient.getInventory()).map(nbt => {
 			const codeValueString = nbt.components?.["minecraft:custom_data"]?.["PublicBukkitValues"]?.["hypercube:varitem"]
 			if (!codeValueString) { return null }
-			
+
 			let codeValue: any
 			try {
 				codeValue = JSON.parse(codeValueString)
@@ -1490,7 +1492,7 @@ export function activate(context: vscode.ExtensionContext) {
 			}
 			if (version == getConfigValue("version")) {
 				versionsToDisplay[version] += " (currently active)"
-			} 
+			}
 		}
 		let qp = vscode.window.createQuickPick()
 		let activeItems: vscode.QuickPickItem[] = []
@@ -1544,11 +1546,11 @@ export function activate(context: vscode.ExtensionContext) {
 	//split up all the async callbacks into their own group to avoid
 	//async'ing all the syncronous ones
 	vscode.debug.onDidReceiveDebugSessionCustomEvent(async event => {
-		//i would use an ACTUAL REQUEST for this but theres not a callback for that 
+		//i would use an ACTUAL REQUEST for this but theres not a callback for that
 		if (event.event == "requestInfo") {
 			itemsBeingEdited = {}
 			CodeClient.setCurrentTask(CodeClient.TaskType.Compiling)
-			
+
 			//then return the actual info
 			event.session.customRequest("returnInfo",{
 				scopes: await CodeClient.getScopes(),
@@ -1609,7 +1611,14 @@ export function activate(context: vscode.ExtensionContext) {
 
 	//= settings response =\\
 	vscode.workspace.onDidChangeConfiguration(event => {
-		if (event.affectsConfiguration("terracotta.version") || event.affectsConfiguration("terracotta.installPath") || event.affectsConfiguration("terracotta.useSourceCode") || (useSourceCode && event.affectsConfiguration("terracotta.sourcePath"))) {
+		if (event.affectsConfiguration("terracotta.repository")) {
+			versionManager = new VersionManager(context, getConfigValue("repository")!, async () => {
+				updateVersionStatusBar()
+				updateTerracottaPath()
+				startLanguageServer()
+			})
+		}
+		else if (event.affectsConfiguration("terracotta.version") || event.affectsConfiguration("terracotta.installPath") || event.affectsConfiguration("terracotta.useSourceCode") || (useSourceCode && event.affectsConfiguration("terracotta.sourcePath"))) {
 			updateVersionStatusBar()
 			updateTerracottaPath()
 			startLanguageServer()

@@ -10,9 +10,10 @@ import { compareVersions } from './util/compareVersions';
 export class VersionManager {
     constructor(
         private context: vscode.ExtensionContext,
+        private repo: string,
         private onLoadedCallback: () => void
     ) {
-        this.versionsUri = Uri.joinPath(this.context.globalStorageUri,"versions")
+        this.versionsUri = Uri.joinPath(this.context.globalStorageUri, "versions", repo.replace("/", "_"))
 
         this.fetchDownloadableVersions()
         this.findInstalledVersions()
@@ -38,7 +39,7 @@ export class VersionManager {
     async fetchDownloadableVersions() {
         let releases: Response
         try {
-            releases = await fetch("https://api.github.com/repos/Owlfroggy/terracotta/releases");
+            releases = await fetch(`https://api.github.com/repos/${this.repo}/releases`);
         } catch (e) {
             let desc: string | undefined = undefined
             if (`${e}` == "InvalidArgumentError: Invalid URL protocol: the URL must start with `http:` or `https:`.") {
